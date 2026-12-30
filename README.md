@@ -77,7 +77,8 @@ player.
 Tests need Node.js:
 
 ```sh
-npm test               # rules, scoring examples, random games, the table
+node test/run.mjs      # rules, scoring examples, random games
+node test/table.mjs    # whole games through the table and its timers
 node test/bots.mjs 30  # bot levels against random players
 ```
 
