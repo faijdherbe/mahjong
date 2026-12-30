@@ -21,8 +21,13 @@ addEventListener('beforeinstallprompt', e => {
   installPrompt = e
 })
 
+let swReg = null
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  const hadController = !!navigator.serviceWorker.controller
+  navigator.serviceWorker.addEventListener('controllerchange', () => hadController && location.reload())
   navigator.serviceWorker.register('sw.js').then(reg => {
+    swReg = reg
+    if (reg.waiting && navigator.serviceWorker.controller) updateReady()
     reg.addEventListener('updatefound', () => {
       const w = reg.installing
       w?.addEventListener('statechange', () => {
@@ -40,7 +45,7 @@ function updateReady() {
 }
 function showUpdate() {
   if (!updateWaiting || document.querySelector('.update')) return
-  document.body.append(h('div', {class: 'update', role: 'status'}, t('newVersion'), ' ', h('button', {class: 'act', onclick: () => location.reload()}, t('reload'))))
+  document.body.append(h('div', {class: 'update', role: 'status'}, t('newVersion'), ' ', h('button', {class: 'act', onclick: () => (swReg?.waiting ? swReg.waiting.postMessage('skip-waiting') : location.reload())}, t('reload'))))
 }
 
 const SPEED = {slow: {bot: 1200, pause: 1200}, normal: {bot: 700, pause: 900}, fast: {bot: 350, pause: 550}}
@@ -154,10 +159,11 @@ export function setup(mode) {
     while (s.bots.length < s.n - 1) s.bots.push(mode === 'host' ? 'open' : 'normal')
     const o = s.opts[s.rules]
     const seatRows = []
-    seatRows.push(h('li', {class: 'seat'}, h('span', {class: 'pos'}, '1'), h('b', {}, store.getName() || t('you')), h('span', {}, t('you'))))
+    seatRows.push(h('li', {class: 'seat'}, h('span', {class: 'pos'}, '1'), h('b', {}, store.getName() || t('you')), store.getName() && h('span', {}, t('you'))))
     for (let i = 0; i < s.n - 1; i++) {
-      const levels = [...(mode === 'host' ? [['open', t('open')]] : []), ['easy', t('bot.easy')], ['normal', t('bot.normal')], ['strong', t('bot.strong')]]
-      seatRows.push(h('li', {class: 'seat'}, h('span', {class: 'pos'}, String(i + 2)),
+      const level = x => t(`bot.${x}`).replace(/^.*[·・]\s*/, '')
+      const levels = [...(mode === 'host' ? [['open', t('open')]] : []), ['easy', level('easy')], ['normal', level('normal')], ['strong', level('strong')]]
+      seatRows.push(h('li', {class: 'seat'}, h('span', {class: 'pos'}, String(i + 2)), h('b', {}, botName(i)),
         choice(`seat${i}`, levels, () => (mode !== 'host' && s.bots[i] === 'open' ? 'normal' : s.bots[i]), v => (s.bots[i] = v))))
     }
     const rows = []
@@ -283,6 +289,8 @@ function route() {
   const join = hash.match(/^j\/([A-Za-z0-9]{6})/)
   if (join) return joinScreen(join[1].toUpperCase())
   if (hash === 'play' && store.getSolo()) return resumeSolo(store.getSolo())
+  if (hash === 'solo' || hash === 'host') return setup(hash)
+  if (hash === 'rules') return rulesScreen()
   home()
 }
 route()

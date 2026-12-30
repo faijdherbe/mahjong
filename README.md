@@ -4,8 +4,6 @@ Quick mahjong with 36 tiles in the browser. Play with 2 to 4 players on
 your own devices, or solo against AI players. A static site on GitHub Pages
 with no server.
 
-> Work in progress. This README describes the planned game.
-
 ## Rules
 
 The host chooses one of two rule sets:
@@ -50,6 +48,20 @@ After each discard, the host waits the same time before the next turn, even
 when no player can call. This way the wait does not show who is close to a
 win.
 
+## Controls
+
+| Action | Keyboard | Gamepad | Touch |
+| --- | --- | --- | --- |
+| Choose a tile | ← → or h l | D-pad, left stick | Tap |
+| Discard, confirm | Enter, Space | A | Tap again |
+| Pass, back | Esc | B | Pass |
+| Win (tsumo, ron) | w | Y | Button |
+| Call (pon, chii, kan) | c | X | Button |
+| Riichi | r | RB | Button |
+| Scores | Tab | LB | Menu |
+| Rules and keys | ? | Select | Menu |
+| Menu | m | Start | ☰ |
+
 ## Develop
 
 There is no build step. Serve the folder:
@@ -58,7 +70,26 @@ There is no build step. Serve the folder:
 python3 -m http.server 8642
 ```
 
-Open <http://localhost:8642>.
+Open <http://localhost:8642>. Tabs in the same browser profile share one
+Trystero identity, so use a private window or a second profile for a second
+player.
+
+Tests need Node.js:
+
+```sh
+npm test               # rules, scoring examples, random games, the table
+node test/bots.mjs 30  # bot levels against random players
+```
+
+`test/preview.html?rules=taipa&steps=40&stop=claim` shows the game screen at
+a given moment, for screenshots. `test/net.html` plays a game between two
+browsers over the network.
+
+Libraries are vendored in `vendor/` (Trystero 0.27.0, qrcode-generator
+1.4.4). `fonts/tilekanji.woff2` is a small subset of Shippori Mincho B1 for
+the tile kanji (SIL Open Font License).
+
+When you change a file, bump `VERSION` in `sw.js` so installed apps update.
 
 ## Deploy
 

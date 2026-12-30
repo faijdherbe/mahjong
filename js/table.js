@@ -91,7 +91,8 @@ export class Table extends EventTarget {
       if (this.isBot(seat)) this.later(this.timing.bot, () => this.botMove(seat))
     } else if (s.phase === 'claim') {
       for (const p of G.pendingClaims(s)) {
-        if (this.isBot(p)) this.later(150 + Math.random() * 300, () => this.botMove(p))
+        // Bots answer within the pause, so the window never closes on them.
+        if (this.isBot(p)) this.later(Math.random() * this.timing.pause * 0.5, () => this.botMove(p))
       }
       const now = Date.now()
       const done = G.pendingClaims(s).length === 0
@@ -100,6 +101,7 @@ export class Table extends EventTarget {
     } else if (s.phase === 'result') {
       // Away seats are ready at once; the round goes on when every human is.
       for (const p of this.away) if (!s.ready[p]) this.later(0, () => this.act(p, {t: 'next'}))
+      if (s.ready.every(Boolean)) this.later(this.timing.pause * 3, () => this.act(-1, {t: 'next'}))
     }
   }
 

@@ -1,0 +1,71 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Net test</title>
+<link rel="stylesheet" href="../styles.css">
+<div id="app"></div>
+<script type="module">
+  // Two browsers play a game over the network with bots making the moves.
+  // test/net.html?role=host|guest&log=http://localhost:8651
+  import * as net from '../js/net.js'
+  import {decide} from '../js/ai.js'
+  import * as store from '../js/store.js'
+  const q = new URLSearchParams(location.search)
+  const role = q.get('role')
+  const logUrl = q.get('log')
+  const log = (msg, data = {}) => fetch(logUrl, {method: 'POST', body: JSON.stringify({role, msg, ...data, t: Date.now()})}).catch(() => {})
+  store.setName(role === 'host' ? 'Hosty' : 'Guesty')
+  window.onerror = m => log('error', {m: String(m)})
+  const autoplay = client => {
+    let last = ''
+    const tick = () => {
+      const v = client.view
+      if (v) {
+        const key = `${v.seq}:${v.phase}:${v.legal.length}`
+        if (key !== last && v.legal.length) {
+          last = key
+          const a = decide(v, 'normal')
+          if (a) setTimeout(() => client.send(a), 50)
+        }
+        if (v.phase === 'over' && !window.reported) {
+          window.reported = true
+          log('over', {score: v.score, seats: v.seats.map(s => s.name)})
+        }
+      }
+      setTimeout(tick, 120)
+    }
+    tick()
+  }
+  if (role === 'host') {
+    const setup = {rules: 'taipa', n: 3, bots: ['open', 'normal'], opts: {taipa: {sets: 1}}, claim: 2, speed: 'fast'}
+    net.hostTable(setup)
+    const s = net.debugSession()
+    await s.ready
+    log('code', {code: s.code})
+    const wait = setInterval(() => {
+      if (s.lobby.seats.some(x => x.kind === 'human')) {
+        clearInterval(wait)
+        log('seated', {seats: s.lobby.seats.map(x => x.kind)})
+        s.start()
+        autoplay(s.client)
+      }
+    }, 300)
+  } else {
+    let code = null
+    while (!code) {
+      const r = await fetch(logUrl + '/code').then(r => r.text()).catch(() => '')
+      if (r) code = r
+      else await new Promise(r => setTimeout(r, 500))
+    }
+    log('joining', {code})
+    await net.joinTable(code, '')
+    log('joined')
+    const s = net.debugSession()
+    const wait = setInterval(() => {
+      if (s.client.view) {
+        clearInterval(wait)
+        log('first view', {phase: s.client.view.phase})
+        autoplay(s.client)
+      }
+    }, 300)
+  }
+</script>
