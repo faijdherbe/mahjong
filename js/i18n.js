@@ -196,7 +196,7 @@ const D = {
     tileName: '{n}{suit}', 'suit.0': '萬', 'suit.1': '筒', 'suit.2': '索',
     'y.riichi': 'リーチ', 'y.double': 'ダブルリーチ', 'y.ippatsu': '一発', 'y.tsumo': '門前清自摸和',
     'y.rinshan': '嶺上開花', 'y.haitei': '海底摸月', 'y.houtei': '河底撈魚', 'y.tenhou': '天和',
-    'y.chiihou': '地和', 'y.pinfu': '平和', 'y.santoitsu': '三対子', 'y.tanyao': '断么九',
+    'y.chiihou': '地和', 'y.pinfu': '平和', 'y.santoitsu': '三対子', 'y.tanyao': '断幺九',
     'y.iikantsu': '一槓子', 'y.toitoi': '対々和', 'y.ankou': '二暗刻',
     'y.doukou': '二色同刻', 'y.chinitsu': '清一色', 'y.chinroutou': '清老頭',
     'y.dora': 'ドラ', 'y.ura': '裏ドラ',
