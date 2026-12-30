@@ -1,0 +1,145 @@
+// Rule tests and a random self-play check. Run: node test/run.mjs
+import {kinds, counts, decompose, code} from '../js/tiles.js'
+import * as G from '../js/game.js'
+import * as sc from '../js/rules/sharecafe.js'
+import * as tp from '../js/rules/taipa.js'
+
+let fails = 0
+const ok = (cond, msg) => {
+  if (!cond) fails++
+  console.log(`${cond ? 'PASS' : 'FAIL'} ${msg}`)
+}
+const eq = (a, b, msg) => ok(JSON.stringify(a) === JSON.stringify(b), `${msg} → ${JSON.stringify(a)}`)
+
+// ---------- shapes ----------
+eq(decompose(counts(kinds('m1 m2 m3 p1 p1 p1')), 2).length, 1, 'sequence + triplet')
+eq(decompose(counts(kinds('m1 m1 m2 m2 m3 m3')), 2).length, 1, 'two sequences')
+eq(G.shapes('sharecafe', kinds('m1 m1 m2 m2 m3 m3'), []).length, 2, 'two sequences or three pairs')
+eq(G.shapes('taipa', kinds('m1 m1 m2 m2 m3 m3'), []).length, 1, 'no three pairs in the original')
+eq(G.waits('sharecafe', kinds('m1 m2 p2 p2 p2'), []).map(code), ['m3'], 'wait for m3')
+eq(G.waits('sharecafe', kinds('m1 m1 p2 p2 s3'), []).map(code), ['s3'], 'three pairs wait')
+
+// ---------- scoring with a built state ----------
+function table(rules, n, patch) {
+  const s = G.newGame({rules, seats: Array.from({length: n}, (_, i) => ({name: 'P' + i})), seed: 1})
+  Object.assign(s.round, patch(s))
+  return s
+}
+const items = res => res && Object.fromEntries(res.items.map(i => [i.key, i.pts]))
+
+// Page 9: closed tsumo with all ones, two hidden triplets of the same number.
+let s = table('sharecafe', 4, s => ({
+  hands: [kinds('m1 m1 m1 p1 p1 p1'), [], [], []], melds: [[], [], [], []], doraInd: [kinds('s3')[0]],
+  discards: [[{k: 4}], [], [], []], calls: 1, wall: new Array(5).fill(8)
+}))
+let res = G.evaluate(s, 0, 'tsumo', kinds('p1')[0])
+eq([res?.total, items(res)], [10, {tsumo: 1, toitoi: 2, ankou: 2, doukou: 2, chinroutou: 3}], 'p.9 example: 10 points')
+
+// Page 10, example 1: riichi, closed tsumo, two sequences, a dora and an ura dora.
+s = table('sharecafe', 4, s => ({
+  hands: [kinds('m1 m2 m3 p1 p2 p3'), [], [], []], melds: [[], [], [], []],
+  doraInd: [kinds('m1')[0]], dead: kinds('m1 s1 p2 s1'), riichi: [{double: false, ippatsu: false}, null, null, null],
+  discards: [[{k: 8}, {k: 8}], [], [], []], calls: 1, wall: new Array(5).fill(8)
+}))
+res = G.evaluate(s, 0, 'tsumo', kinds('p3')[0])
+eq([res?.total, items(res)], [5, {riichi: 1, tsumo: 1, pinfu: 1, dora: 1, ura: 1}], 'p.10 example 1: 5 points')
+
+// Page 10, example 2: open pon of 3 bamboo, ron on 2 characters.
+s = table('sharecafe', 4, s => ({
+  hands: [kinds('m2 m2 m2'), [], [], []], melds: [[{type: 'pon', kinds: kinds('s3 s3 s3'), open: true}], [], [], []],
+  doraInd: [kinds('p3')[0]], discards: [[{k: 0}], [], [], []], calls: 1, wall: new Array(5).fill(8)
+}))
+res = G.evaluate(s, 0, 'ron', kinds('m2')[0])
+eq([res?.total, items(res)], [2, {toitoi: 1, tanyao: 1}], 'p.10 example 2: 2 points')
+
+// Page 10, example 3: open hand without yaku cannot win.
+s = table('sharecafe', 4, s => ({
+  hands: [kinds('m1 m2 m3'), [], [], []], melds: [[{type: 'chii', kinds: kinds('p1 p2 p3'), open: true}], [], [], []],
+  doraInd: [kinds('s3')[0]], discards: [[{k: 8}], [], [], []], calls: 1, wall: new Array(5).fill(8)
+}))
+eq(G.evaluate(s, 0, 'ron', kinds('m3')[0]), null, 'p.10 example 3: no yaku, no win')
+
+// Payment table, page 12.
+const row = (n, pts) => {
+  const dealerWins = sc.tsumoPay(pts, 0, 0, n, [...Array(n).keys()])[1]
+  const other = sc.tsumoPay(pts, 1, 0, n, [...Array(n).keys()])
+  return [dealerWins, other[2], other[0]]
+}
+eq([1, 2, 3, 4, 5, 6, 7, 8].map(p => row(4, p)), [[1, 0, 1], [1, 0, 2], [1, 1, 1], [2, 1, 2], [2, 1, 3], [2, 2, 2], [3, 2, 3], [3, 2, 4]], '4 players table')
+eq([1, 2, 3, 4, 5, 6, 7, 8].map(p => row(3, p)), [[1, 0, 1], [1, 1, 1], [2, 1, 2], [2, 2, 2], [3, 2, 3], [3, 3, 3], [4, 3, 4], [4, 4, 4]], '3 players table')
+
+// Original, example 1: two pons, reach, three dora = 8.
+s = table('taipa', 4, s => ({
+  hands: [kinds('p1 p1 p1 s2 s2 s2'), [], [], []], melds: [[], [], [], []], dora: kinds('p1')[0],
+  riichi: [{}, null, null, null], discards: [[{k: 5}, {k: 4}, {k: 2, side: true}], [], [], []], calls: 0,
+  wins: [{seat: 1}]
+}))
+res = G.evaluate(s, 0, 'tsumo', kinds('s2')[0])
+eq(res?.total, 8, 'original example 1: 8 points')
+
+// Original, example 2: two pons, one suit, three dora, first turn = 13.
+s = table('taipa', 4, s => ({
+  hands: [kinds('p1 p1 p1 p2 p2 p2'), [], [], []], melds: [[], [], [], []], dora: kinds('p1')[0],
+  discards: [[], [], [], []], calls: 0, wins: []
+}))
+res = G.evaluate(s, 0, 'tsumo', kinds('p2')[0])
+eq([res?.total, items(res)], [13, {pon: 2, zen: 1, byun3: 5, dora: 3}], 'original example 2: 13 points')
+ok(JSON.stringify(res.items.filter(i => i.key === 'pon').length) === '2', 'two pons counted')
+
+// Kanzen replaces kan and zen.
+s = table('taipa', 4, s => ({
+  hands: [kinds('m1 m2 m3'), [], [], []], melds: [[{type: 'kan', kinds: kinds('m3 m3 m3 m3'), open: false}], [], [], []],
+  dora: kinds('s1')[0], discards: [[{k: 5}], [], [], []], calls: 1, wins: [{seat: 2}]
+}))
+eq(items(G.evaluate(s, 0, 'tsumo', 0)), {chi: 1, kanzen: 5}, 'kanzen')
+
+eq(tp.takePoints([4, 4, 4, 4, 4, 4, 4, 4, 4], 8).map(code), ['m3', 'm3', 'm2'], 'take 8 points, fewest tiles')
+eq(tp.takePoints([0, 0, 1, 4, 4, 4, 4, 4, 4], 4).map(code), ['m3', 'p1'], 'characters run out, then dots')
+
+// ---------- random self-play ----------
+function play(rules, n, seed) {
+  let st = G.newGame({rules, seats: Array.from({length: n}, (_, i) => ({name: 'P' + i})), seed})
+  let rnd = seed
+  const pick = list => list[(rnd = (rnd * 1103515245 + 12345) & 0x7fffffff) % list.length]
+  let steps = 0
+  while (st.phase !== 'over' && steps++ < 5000) {
+    if (st.phase === 'claim') {
+      for (const p of G.pendingClaims(st)) {
+        const l = G.legal(st, p)
+        st = G.act(st, p, l.find(a => a.t === 'ron') ?? pick(l))
+      }
+      st = G.act(st, -1, {t: 'resolve'})
+    } else if (st.phase === 'result') {
+      st = G.act(st, -1, {t: 'next'})
+    } else {
+      const l = G.legal(st, st.round.turn)
+      if (!l.length) throw new Error('no legal action ' + JSON.stringify(st.round))
+      st = G.act(st, st.round.turn, l.find(a => a.t === 'tsumo') ?? pick(l))
+    }
+    const rd = st.round
+    const total = rd.wall.length + (rd.dead?.length ?? 0) + (rd.dora != null ? 1 : 0) +
+      rd.hands.flat().length + rd.melds.flat().reduce((a, m) => a + m.kinds.length, 0) +
+      rd.discards.flat().filter(d => !d.taken).length
+    const removed = st.removed?.reduce((a, b) => a + b, 0) ?? 0
+    if (st.phase !== 'result' && st.phase !== 'over' && total !== 36 - removed) throw new Error(`tiles ${total} != ${36 - removed}`)
+  }
+  return {st, steps}
+}
+for (const [rules, n] of [['sharecafe', 3], ['sharecafe', 4], ['taipa', 2], ['taipa', 3], ['taipa', 4]]) {
+  let games = 0, wins = 0, rounds = 0
+  try {
+    for (let seed = 1; seed <= 40; seed++) {
+      const {st} = play(rules, n, seed)
+      if (st.phase !== 'over') throw new Error('game did not end')
+      games++
+      rounds += st.roundNo
+      wins += st.events.filter(e => e.t === 'win').length
+    }
+    ok(true, `${rules} ${n}p: ${games} games, ${rounds} rounds`)
+  } catch (e) {
+    ok(false, `${rules} ${n}p: ${e.stack}`)
+  }
+}
+
+console.log(fails ? `${fails} failed` : 'all passed')
+process.exit(fails ? 1 : 0)
