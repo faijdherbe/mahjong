@@ -34,6 +34,8 @@ tile art.
   hints show the buttons of the device you last used.
 - **Layouts.** Landscape shows the full table. Portrait on a phone shows the
   table as rows, with your hand at thumb height.
+- **Rules guide.** A full guide for both rule sets, with example hands and a
+  glossary. In a game it opens over the table and the game goes on.
 - **Languages.** Dutch, English, German and Japanese.
 - **Installable PWA.** You can play solo offline.
 
@@ -68,6 +70,18 @@ right away. Players who have already won the set do not have to pass.
 | Rules and keys | ? | Select | Menu |
 | Menu | m | Start | ☰ |
 
+In the rules guide:
+
+| Action | Keyboard | Gamepad | Touch |
+| --- | --- | --- | --- |
+| Scroll | ↑ ↓, j k, Page Up, Page Down | D-pad up, down | Swipe |
+| Go from link to link | ← →, h l, Tab | D-pad left, right | |
+| Open a link | Enter | A | Tap |
+| Back to the text, close | Esc | B | Back to the text, × |
+| Previous, next section | p, n | LB, RB | Section bar |
+| Other rule set | c | X | Button |
+| Close | ? | Select | × |
+
 ## Develop
 
 There is no build step. Serve the folder:
@@ -85,6 +99,7 @@ Tests need Node.js:
 ```sh
 node test/run.mjs      # rules, scoring examples, random games
 node test/table.mjs    # whole games through the table and its timers
+node test/guide.mjs    # rules guide: example hands, texts, glossary links
 node test/bots.mjs 30  # bot levels against random players
 ```
 
@@ -95,6 +110,10 @@ browsers over the network.
 Libraries are vendored in `vendor/` (Trystero 0.27.0, qrcode-generator
 1.4.4). `fonts/tilekanji.woff2` is a small subset of Shippori Mincho B1 for
 the tile kanji (SIL Open Font License).
+
+The texts of the rules guide are in `js/guide/`, one file per language. The
+example hands are in `js/guide/data.js`, and `test/guide.mjs` plays each one
+through the engine. When you change a rule, change the guide too.
 
 When you change a file, bump `VERSION` in `sw.js` so installed apps update.
 

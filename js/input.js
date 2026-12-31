@@ -5,8 +5,19 @@
 
 let handler = null
 let device = 'keys'
+let overlay = null // the rules guide: {intent(i), key(e)}, takes all input
+let onHelp = null
+let stale = false
 
 export const setHandler = fn => (handler = fn)
+export const setHelp = fn => (onHelp = fn)
+// A key or button that is still down when the overlay opens or closes must
+// not repeat into the other screen.
+export function setOverlay(o) {
+  overlay = o
+  stale = true
+  for (const x of held.values()) x.next = Infinity
+}
 export const lastDevice = () => device
 
 function setDevice(d) {
@@ -17,7 +28,9 @@ function setDevice(d) {
 document.body.dataset.input = device
 
 function send(intent) {
+  if (overlay) return overlay.intent(intent)
   if (handler?.(intent)) return
+  if (intent === 'help') return onHelp?.()
   defaultNav(intent)
 }
 
@@ -69,15 +82,21 @@ const KEYS = {
 }
 
 addEventListener('keydown', e => {
+  if (!e.repeat) stale = false
+  else if (stale) return e.preventDefault()
   const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)
   if (typing && !['Escape', 'Enter', 'ArrowUp', 'ArrowDown'].includes(e.key)) return
   if (typing && e.key === 'Enter') return
   if (e.ctrlKey || e.metaKey || e.altKey) return
+  if (overlay?.key(e)) {
+    setDevice('keys')
+    return e.preventDefault()
+  }
   const intent = KEYS[e.key]
   if (!intent) return
   setDevice('keys')
   // Let the browser handle Enter and Space on a focused button (a click).
-  if ((e.key === 'Enter' || e.key === ' ') && !handler && document.activeElement?.tagName === 'BUTTON') return
+  if ((e.key === 'Enter' || e.key === ' ') && !handler && !overlay && document.activeElement?.tagName === 'BUTTON') return
   e.preventDefault()
   send(intent)
 })

@@ -1,5 +1,5 @@
 {
   "private": true,
   "type": "module",
-  "scripts": {"test": "node test/run.mjs && node test/table.mjs"}
+  "scripts": {"test": "node test/run.mjs && node test/table.mjs && node test/guide.mjs"}
 }

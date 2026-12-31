@@ -3,7 +3,8 @@
 
 import {t, setLang, getLang, LANGS} from './i18n.js'
 import {h} from './ui.js'
-import {setHandler} from './input.js'
+import {setHandler, setHelp} from './input.js'
+import {openGuide} from './guide.js'
 import {Table} from './table.js'
 import {GameScreen} from './view.js'
 import {RULES} from './game.js'
@@ -126,18 +127,9 @@ function settingsScreen() {
   ).querySelector('button')?.focus()
 }
 
-function rulesScreen() {
-  const block = id => {
-    const R = RULES[id]
-    const pts = id === 'sharecafe' ? R.YAKU : R.POINTS
-    return h('section', {class: 'group'},
-      h('h2', {}, t('rules.' + id)),
-      h('p', {class: 'ref'}, t('ref.' + id)),
-      h('h3', {}, t(id === 'sharecafe' ? 'ref.yaku' : 'ref.points')),
-      h('ul', {class: 'yaku'}, Object.entries(pts).map(([k, p]) => h('li', {}, h('span', {}, t('y.' + k)), h('b', {}, id === 'sharecafe' && k === 'toitoi' ? '2 / 1' : String(p))))))
-  }
-  page(h('h1', {}, t('rules')), block('sharecafe'), block('taipa'), h('div', {class: 'stack'}, backBtn(home))).querySelector('button')?.focus()
-}
+// The guide opens on the rule set of the game, the lobby or the last setup.
+const rulesScreen = () => openGuide({rules: app.querySelector('[data-rules]')?.dataset.rules ?? getSetup().rules})
+setHelp(rulesScreen)
 
 // Setup for a solo game or a hosted table.
 export function setup(mode) {
@@ -290,7 +282,7 @@ function route() {
   if (join) return joinScreen(join[1].toUpperCase())
   if (hash === 'play' && store.getSolo()) return resumeSolo(store.getSolo())
   if (hash === 'solo' || hash === 'host') return setup(hash)
-  if (hash === 'rules') return rulesScreen()
   home()
+  if (hash === 'rules') rulesScreen()
 }
 route()

@@ -6,7 +6,7 @@ import * as store from './store.js'
 
 export const LANGS = {nl: 'Nederlands', en: 'English', de: 'Deutsch', ja: '日本語'}
 
-const D = {
+export const D = {
   en: {
     tagline: 'Quick mahjong with 36 tiles',
     solo: 'Play solo', host: 'Open a table', join: 'Join a table', rules: 'Rules', settings: 'Settings',
@@ -42,8 +42,8 @@ const D = {
     waitingStart: 'Waiting for the host to start', shareHint: 'Players scan the QR code or enter the code.',
     seatTaken: '{name} joined', seatLeft: '{name} left, a bot plays for now', full: 'The table is full.',
     started: 'The game has started', resumeGame: 'Resume game', newVersion: 'A new version is ready.', reload: 'Reload',
-    controls: 'Controls', 'help.keys': 'Keys: ←→ choose · Enter discard · w win · c call · r riichi · Esc pass · Tab scores · m menu',
-    'help.pad': 'Gamepad: D-pad choose · A discard · Y win · X call · RB riichi · B pass · LB scores · Start menu',
+    controls: 'Controls', 'help.keys': 'Keys: ←→ choose · Enter discard · w win · c call · r riichi · Esc pass · Tab scores · m menu · ? rules',
+    'help.pad': 'Gamepad: D-pad choose · A discard · Y win · X call · RB riichi · B pass · LB scores · Start menu · Select rules',
     tileName: '{n} {suit}', 'suit.0': 'characters', 'suit.1': 'dots', 'suit.2': 'bamboo',
     'y.riichi': 'Riichi', 'y.double': 'Early riichi', 'y.ippatsu': 'One shot', 'y.tsumo': 'Closed tsumo',
     'y.rinshan': 'After a kan', 'y.haitei': 'Last draw', 'y.houtei': 'Last discard', 'y.tenhou': 'Start win (dealer)',
@@ -53,9 +53,6 @@ const D = {
     'y.dora': 'Dora', 'y.ura': 'Ura dora',
     'y.pon': 'Pon', 'y.chi': 'Chi', 'y.kan': 'Kan', 'y.reach': 'Reach', 'y.byun': 'Byun', 'y.zen': 'Zen',
     'y.kanzen': 'Kanzen', 'y.byun3': 'Byun-Byun-Byun',
-    'ref.sharecafe': 'Hold 5 tiles. Draw one, discard one. Win with 6 tiles: two sets (1-2-3 of one suit, or three of a kind), or three different pairs with a closed hand. A win needs at least one yaku. Dora add 1 point each. Ron: the discarder pays all. Tsumo: the others share the points.',
-    'ref.taipa': 'Hold 5 tiles. Draw one, discard one, call from anyone. Win with two combinations. The set goes on until all have won or the pile is empty. Winners take their points as character tiles, so the pile shrinks. After 3 sets the highest total wins.',
-    'ref.yaku': 'Yaku', 'ref.points': 'Points',
     unofficial: 'Unofficial. SHAREcafe variant by SHAREcafe, Kōchi. Taipa Supremacy is a game by TRYBE.'
   },
   nl: {
@@ -93,8 +90,8 @@ const D = {
     waitingStart: 'Wacht tot de host start', shareHint: 'Spelers scannen de QR-code of vullen de code in.',
     seatTaken: '{name} doet mee', seatLeft: '{name} is weg, een bot speelt nu', full: 'De tafel is vol.',
     started: 'Het spel is begonnen', resumeGame: 'Spel hervatten', newVersion: 'Er is een nieuwe versie.', reload: 'Herladen',
-    controls: 'Besturing', 'help.keys': 'Toetsen: ←→ kiezen · Enter weggooien · w winnen · c call · r riichi · Esc pas · Tab stand · m menu',
-    'help.pad': 'Gamepad: D-pad kiezen · A weggooien · Y winnen · X call · RB riichi · B pas · LB stand · Start menu',
+    controls: 'Besturing', 'help.keys': 'Toetsen: ←→ kiezen · Enter weggooien · w winnen · c call · r riichi · Esc pas · Tab stand · m menu · ? regels',
+    'help.pad': 'Gamepad: D-pad kiezen · A weggooien · Y winnen · X call · RB riichi · B pas · LB stand · Start menu · Select regels',
     tileName: '{n} {suit}', 'suit.0': 'karakters', 'suit.1': 'stippen', 'suit.2': 'bamboe',
     'y.riichi': 'Riichi', 'y.double': 'Vroege riichi', 'y.ippatsu': 'In één keer', 'y.tsumo': 'Gesloten tsumo',
     'y.rinshan': 'Na een kan', 'y.haitei': 'Laatste trekking', 'y.houtei': 'Laatste worp', 'y.tenhou': 'Startwinst (dealer)',
@@ -104,9 +101,6 @@ const D = {
     'y.dora': 'Dora', 'y.ura': 'Ura-dora',
     'y.pon': 'Pon', 'y.chi': 'Chi', 'y.kan': 'Kan', 'y.reach': 'Reach', 'y.byun': 'Byun', 'y.zen': 'Zen',
     'y.kanzen': 'Kanzen', 'y.byun3': 'Byun-Byun-Byun',
-    'ref.sharecafe': 'Je hebt 5 stenen. Trek er één, gooi er één weg. Je wint met 6 stenen: twee sets (1-2-3 van één kleur, of drie dezelfde), of drie verschillende paren met een gesloten hand. Een winst heeft minstens één yaku nodig. Dora geven elk 1 punt extra. Ron: wie de steen weggooide betaalt alles. Tsumo: de anderen delen de punten.',
-    'ref.taipa': 'Je hebt 5 stenen. Trek er één, gooi er één weg, claim van iedereen. Je wint met twee combinaties. De set gaat door tot iedereen gewonnen heeft of de stapel leeg is. Winnaars pakken hun punten als karakterstenen, dus de stapel krimpt. Na 3 sets wint het hoogste totaal.',
-    'ref.yaku': 'Yaku', 'ref.points': 'Punten',
     unofficial: 'Onofficieel. SHAREcafe-variant van SHAREcafe, Kōchi. Taipa Supremacy is een spel van TRYBE.'
   },
   de: {
@@ -144,8 +138,8 @@ const D = {
     waitingStart: 'Warte, bis der Host startet', shareHint: 'Spieler scannen den QR-Code oder geben den Code ein.',
     seatTaken: '{name} ist dabei', seatLeft: '{name} ist weg, ein Bot spielt jetzt', full: 'Der Tisch ist voll.',
     started: 'Das Spiel hat begonnen', resumeGame: 'Spiel fortsetzen', newVersion: 'Eine neue Version ist da.', reload: 'Neu laden',
-    controls: 'Steuerung', 'help.keys': 'Tasten: ←→ wählen · Enter abwerfen · w gewinnen · c rufen · r Riichi · Esc passen · Tab Stand · m Menü',
-    'help.pad': 'Gamepad: Steuerkreuz wählen · A abwerfen · Y gewinnen · X rufen · RB Riichi · B passen · LB Stand · Start Menü',
+    controls: 'Steuerung', 'help.keys': 'Tasten: ←→ wählen · Enter abwerfen · w gewinnen · c rufen · r Riichi · Esc passen · Tab Stand · m Menü · ? Regeln',
+    'help.pad': 'Gamepad: Steuerkreuz wählen · A abwerfen · Y gewinnen · X rufen · RB Riichi · B passen · LB Stand · Start Menü · Select Regeln',
     tileName: '{n} {suit}', 'suit.0': 'Zeichen', 'suit.1': 'Kreise', 'suit.2': 'Bambus',
     'y.riichi': 'Riichi', 'y.double': 'Frühes Riichi', 'y.ippatsu': 'Auf einen Schlag', 'y.tsumo': 'Geschlossenes Tsumo',
     'y.rinshan': 'Nach einem Kan', 'y.haitei': 'Letzter Zug', 'y.houtei': 'Letzter Abwurf', 'y.tenhou': 'Startsieg (Geber)',
@@ -155,9 +149,6 @@ const D = {
     'y.dora': 'Dora', 'y.ura': 'Ura-Dora',
     'y.pon': 'Pon', 'y.chi': 'Chi', 'y.kan': 'Kan', 'y.reach': 'Reach', 'y.byun': 'Byun', 'y.zen': 'Zen',
     'y.kanzen': 'Kanzen', 'y.byun3': 'Byun-Byun-Byun',
-    'ref.sharecafe': 'Du hältst 5 Steine. Zieh einen, wirf einen ab. Du gewinnst mit 6 Steinen: zwei Sätze (1-2-3 einer Farbe oder drei gleiche) oder drei verschiedene Paare mit geschlossener Hand. Ein Sieg braucht mindestens ein Yaku. Dora geben je 1 Punkt. Ron: wer abgeworfen hat, zahlt alles. Tsumo: die anderen teilen sich die Punkte.',
-    'ref.taipa': 'Du hältst 5 Steine. Zieh einen, wirf einen ab, ruf bei allen. Du gewinnst mit zwei Kombinationen. Der Satz läuft, bis alle gewonnen haben oder der Stapel leer ist. Sieger nehmen ihre Punkte als Zeichensteine, also schrumpft der Stapel. Nach 3 Sätzen gewinnt die höchste Summe.',
-    'ref.yaku': 'Yaku', 'ref.points': 'Punkte',
     unofficial: 'Inoffiziell. SHAREcafe-Variante von SHAREcafe, Kōchi. Taipa Supremacy ist ein Spiel von TRYBE.'
   },
   ja: {
@@ -195,8 +186,8 @@ const D = {
     waitingStart: 'ホストの開始を待っています', shareHint: 'QRコードを読み取るか、コードを入力してもらいます。',
     seatTaken: '{name}が参加しました', seatLeft: '{name}が離席。ボットが代わりに打ちます', full: '満席です。',
     started: 'ゲームが始まりました', resumeGame: 'ゲームを再開', newVersion: '新しいバージョンがあります。', reload: '再読み込み',
-    controls: '操作', 'help.keys': 'キー：←→ 選択・Enter 捨てる・w あがり・c 鳴く・r リーチ・Esc パス・Tab 点数・m メニュー',
-    'help.pad': 'ゲームパッド：十字キー 選択・A 捨てる・Y あがり・X 鳴く・RB リーチ・B パス・LB 点数・Start メニュー',
+    controls: '操作', 'help.keys': 'キー：←→ 選択・Enter 捨てる・w あがり・c 鳴く・r リーチ・Esc パス・Tab 点数・m メニュー・? ルール',
+    'help.pad': 'ゲームパッド：十字キー 選択・A 捨てる・Y あがり・X 鳴く・RB リーチ・B パス・LB 点数・Start メニュー・Select ルール',
     tileName: '{n}{suit}', 'suit.0': '萬', 'suit.1': '筒', 'suit.2': '索',
     'y.riichi': 'リーチ', 'y.double': 'ダブルリーチ', 'y.ippatsu': '一発', 'y.tsumo': '門前清自摸和',
     'y.rinshan': '嶺上開花', 'y.haitei': '海底摸月', 'y.houtei': '河底撈魚', 'y.tenhou': '天和',
@@ -206,9 +197,6 @@ const D = {
     'y.dora': 'ドラ', 'y.ura': '裏ドラ',
     'y.pon': 'ポン', 'y.chi': 'チー', 'y.kan': 'カン', 'y.reach': 'リーチ', 'y.byun': 'ビュン', 'y.zen': 'ゼン',
     'y.kanzen': 'カンゼン', 'y.byun3': 'ビュンビュンビュン',
-    'ref.sharecafe': '手牌は5枚。1枚引いて1枚捨てます。6枚であがり：組み合わせ2つ（同じ色の1-2-3か同じ牌3枚）、または門前で違う対子3つ。あがりには役が1つ以上必要です。ドラは1枚1点。ロンは放銃者が全額、ツモはほかの全員で分けて払います。',
-    'ref.taipa': '手牌は5枚。1枚引いて1枚捨て、誰からでも鳴けます。組み合わせ2つであがり。全員があがるか山がなくなるまで続けます。あがった人は点数分の萬子を受け取るので、山は減っていきます。3セットで合計点の高い人の勝ち。',
-    'ref.yaku': '役', 'ref.points': '点数',
     unofficial: '非公式。SHAREcafeルールは高知のSHAREcafeによるもの。タイパ至上主義麻雀はTRYBEのゲームです。'
   }
 }

@@ -6,6 +6,7 @@ import {tileSvg} from './tilesvg.js'
 import {nextInSuit} from './tiles.js'
 import {h} from './ui.js'
 import {setHandler, buzz} from './input.js'
+import {openGuide} from './guide.js'
 import * as sound from './sound.js'
 
 const WINDS = ['東', '南', '西', '北']
@@ -25,7 +26,7 @@ export class GameScreen {
     this.sel = null // index in my hand row
     this.riichiMode = false
     this.claimSel = 0
-    this.overlay = null // 'menu' | 'scores' | 'rules' | null
+    this.overlay = null // 'menu' | 'scores' | null
     this.seen = 0
     root.innerHTML = ''
     this.opps = h('div', {class: 'opps'})
@@ -310,11 +311,6 @@ export class GameScreen {
       return `<div class="sheet small"><h2>${t('scores')}</h2><ul class="scores">${rows}</ul>` +
         `<div class="opts"><button class="act" data-act="close" data-focus data-back><span class="key k-back"></span>${t('close')}</button></div></div>`
     }
-    if (this.overlay === 'rules') {
-      return `<div class="sheet small"><h2>${t('rules.' + v.rules)}</h2><p class="ref">${esc(t('ref.' + v.rules))}</p>` +
-        `<p class="ref help-keys">${t('help.keys')}</p><p class="ref help-pad">${t('help.pad')}</p>` +
-        `<div class="opts"><button class="act" data-act="close" data-focus data-back><span class="key k-back"></span>${t('close')}</button></div></div>`
-    }
     const extra = (this.extraMenu?.() ?? []).map(x => `<button class="act" data-act="extra" data-id="${x.id}">${esc(x.label)}</button>`).join('')
     return `<div class="sheet small menu"><h2>${t('menu')}</h2><div class="opts col">` +
       `<button class="act primary" data-act="close" data-focus data-back>${t('resume')}</button>` +
@@ -380,7 +376,7 @@ export class GameScreen {
     else if (act === 'menu') this.setOverlay('menu')
     else if (act === 'close') this.setOverlay(null)
     else if (act === 'scores') this.setOverlay('scores')
-    else if (act === 'rules') this.setOverlay('rules')
+    else if (act === 'rules') this.openRules()
     else if (act === 'sound') {
       sound.setEnabled(!sound.enabled())
       this.render(v)
@@ -390,6 +386,12 @@ export class GameScreen {
   setOverlay(o) {
     this.overlay = o
     this.render(this.v)
+  }
+
+  // The guide lies over the game. The game goes on below it.
+  openRules() {
+    if (this.overlay) this.setOverlay(null)
+    openGuide({rules: this.v.rules})
   }
 
   toggleRiichi() {
@@ -420,6 +422,7 @@ export class GameScreen {
   intent(i) {
     const v = this.v
     if (!v) return false
+    if (i === 'help') return this.openRules(), true
     if (i === 'menu') {
       this.setOverlay(this.overlay ? null : 'menu')
       return true
@@ -432,7 +435,6 @@ export class GameScreen {
       return false // default navigation inside the sheet
     }
     if (i === 'scores') return this.setOverlay('scores'), true
-    if (i === 'help') return this.setOverlay('rules'), true
     if (v.phase === 'result' || v.phase === 'over') {
       if (i === 'confirm' && document.activeElement?.dataset?.act) return false
       if (i === 'confirm' && v.phase === 'result' && !v.ready[v.me]) return this.client.send({t: 'next'}), true
