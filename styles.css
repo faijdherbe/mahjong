@@ -222,7 +222,6 @@ input {
 .act.primary .key { background: rgba(0, 0, 0, 0.2); color: var(--gold-ink); }
 .touch-only { display: none; }
 [data-input='touch'] .touch-only { display: block; }
-[data-input='pad'] .help-keys, [data-input='keys'] .help-pad, [data-input='touch'] .help-pad { display: none; }
 
 /* Sheets over the table. */
 .sheet {
@@ -321,3 +320,82 @@ input {
 
 .toasts { position: fixed; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; }
 .toast { background: var(--felt-dark); border: 1px solid var(--line); padding: 8px 14px; border-radius: 12px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4); }
+
+/* ---------- rules guide (js/guide.js) ---------- */
+
+.guide {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  grid-template: 'head' auto 'nav' auto 'body' 1fr 'foot' auto / minmax(0, 1fr);
+  background: var(--felt-dark);
+  /* In running text the tile kanji come from the body font. */
+  font-family: 'Zen Kaku Gothic New', TileKanji, 'Noto Sans CJK JP', system-ui, sans-serif;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+html:has(.guide) { overflow: hidden; }
+.g-shield { position: fixed; inset: 0; z-index: 40; }
+.g-head { grid-area: head; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; background: rgba(0, 0, 0, 0.22); }
+.g-tabs { display: flex; gap: 6px; }
+.g-tabs .act { min-height: 44px; padding: 6px 14px; }
+.g-tabs .act[aria-pressed='true'] { background: var(--gold); color: var(--gold-ink); box-shadow: none; }
+.g-nav { grid-area: nav; position: relative; display: flex; gap: 4px; overflow: auto; padding: 6px 12px; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+.g-nav button { flex: none; min-height: 44px; padding: 6px 12px; border: 0; border-radius: 10px; background: none; color: var(--muted); text-align: left; cursor: pointer; touch-action: manipulation; }
+.g-nav button[aria-current='true'] { color: var(--fg); background: rgba(255, 255, 255, 0.12); }
+.g-nav button:focus-visible { outline-offset: -3px; }
+.g-body { grid-area: body; position: relative; overflow: auto; overscroll-behavior: contain; padding: 0 16px 24px; scrollbar-color: rgba(255, 255, 255, 0.3) transparent; --sw: 30px; }
+.g-body:focus { outline: none; }
+.g-body section { max-width: 720px; margin: 0 auto; padding-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+.g-body h2 { font-size: 1.5rem; color: var(--gold); }
+.g-body h3 { font-size: 1.05rem; color: var(--fg); margin-top: 8px; }
+.g-body ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+.g-link { color: var(--gold); text-decoration: underline; text-decoration-color: rgba(242, 193, 78, 0.45); text-underline-offset: 0.2em; cursor: pointer; border-radius: 3px; }
+.g-hand { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 2px 8px; }
+/* The winning tile. */
+.g-win::after { content: ''; position: absolute; left: 10%; right: 10%; bottom: -5px; height: 3px; border-radius: 2px; background: var(--gold); }
+.g-tiles { white-space: nowrap; }
+.g-tiles .tile { margin-right: 1px; }
+.g-fig { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 24px; padding: 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); }
+.g-fig.col { flex-direction: column; align-items: flex-start; gap: 8px; }
+.g-suit { display: flex; align-items: center; gap: 12px; }
+.g-suit .g-hand, .g-labelled .g-hand { gap: 2px; }
+.g-labelled { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; color: var(--muted); }
+.g-example { display: flex; flex-direction: column; gap: 8px; font-size: 0.85rem; color: var(--muted); }
+.g-example b { color: var(--fg); }
+.g-ind { display: inline-flex; align-items: center; gap: 4px; margin-left: 10px; white-space: nowrap; }
+.g-body .g-values { list-style: none; padding: 0; gap: 0; }
+.g-values li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.g-values .g-pts { font-family: var(--f-mono); color: var(--gold); }
+.g-values li > p, .g-examples { grid-column: 1 / -1; }
+.g-examples { display: flex; flex-wrap: wrap; gap: 12px 28px; padding-top: 4px; }
+.g-pay { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.g-pay caption { text-align: left; font-weight: 700; padding: 8px 0 4px; }
+.g-pay th, .g-pay td { border: 1px solid var(--line); padding: 4px 8px; text-align: center; font-size: 0.9rem; }
+.g-pay thead th { font-weight: 500; color: var(--muted); }
+.g-settings, .g-terms { margin: 0; display: flex; flex-direction: column; }
+.g-settings dt, .g-terms dt { font-weight: 700; }
+.g-settings dd, .g-terms dd { margin: 0; }
+.g-settings dd { padding-bottom: 14px; }
+.g-options { color: var(--muted); }
+.g-options b { color: var(--fg); }
+.g-keys { display: flex; flex-direction: column; gap: 8px; color: var(--muted); }
+.g-terms > div { padding: 8px 10px; margin: 0 -10px; border-radius: 10px; }
+.g-terms > div:focus { outline: 2px solid var(--gold); background: rgba(242, 193, 78, 0.08); }
+.g-foot { grid-area: foot; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 16px; padding: 6px 12px; border-top: 1px solid var(--line); }
+.g-back { min-height: 44px; }
+.g-hint { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+.g-hint .key { margin-right: 6px; }
+[data-input='touch'] .g-hint, .g-back:not([hidden]) ~ .g-hint:has(.k-back) { display: none; }
+[data-input='touch'] .g-foot:not(:has(.g-back:not([hidden]))) { display: none; }
+.k-scroll::before { content: '↑↓'; }
+.k-links::before { content: '←→'; }
+[data-input='keys'] .k-section::before { content: 'p n'; }
+[data-input='keys'] .k-help::before { content: '?'; }
+[data-input='pad'] .g-hint .key { background: #4a4f55; }
+[data-input='pad'] .k-section::before { content: 'LB RB'; }
+[data-input='pad'] .k-help::before { content: 'Select'; }
+@media (min-width: 800px) {
+  .guide { grid-template: 'head head' auto 'nav body' 1fr 'foot foot' auto / 230px minmax(0, 1fr); }
+  .g-nav { flex-direction: column; border-bottom: 0; border-right: 1px solid var(--line); }
+}

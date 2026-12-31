@@ -237,7 +237,7 @@ class Host {
         h('span', {}, s.kind === 'host' ? t('you') : s.kind === 'human' ? t('human') : s.kind === 'open' ? t('bot.normal') : t(`bot.${s.level}`))))
     page(
       h('h1', {}, t('host')),
-      h('p', {class: 'ref'}, `${t('rules.' + this.lobby?.rules)} · ${t('players')}: ${seats.length}`),
+      h('p', {class: 'ref', 'data-rules': this.lobby?.rules}, `${t('rules.' + this.lobby?.rules)} · ${t('players')}: ${seats.length}`),
       h('span', {class: 'lbl'}, t('code')),
       h('p', {class: 'lobby-code'}, this.code),
       qrSvg(joinUrl(this.code)),
@@ -343,7 +343,7 @@ class Guest {
     page(
       h('h1', {}, t('join')),
       h('p', {class: 'lobby-code'}, this.code),
-      lobby && h('p', {class: 'ref'}, `${t('rules.' + lobby.rules)} · ${t('players')}: ${lobby.seats.length}`),
+      lobby && h('p', {class: 'ref', 'data-rules': lobby.rules}, `${t('rules.' + lobby.rules)} · ${t('players')}: ${lobby.seats.length}`),
       h('p', {class: 'status', role: 'status'}, problem ?? (lobby ? t('waitingStart') : t('connecting'))),
       h('ol', {class: 'seats'}, rows),
       h('div', {class: 'stack'}, backBtn(() => this.close()))
