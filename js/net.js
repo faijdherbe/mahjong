@@ -218,6 +218,8 @@ class Host {
     const i = this.seatOf(uid)
     if (i < 0 || !this.table || msg?.gameId !== this.lobby.gameId) return
     if (this.table.isBot(i) && !this.table.away.has(i)) return
+    // A late second tap on Pass must not answer the next discard.
+    if (msg.seq != null && msg.seq !== this.table.state.seq) return
     this.table.act(i, msg.a)
   }
 
@@ -301,7 +303,7 @@ class Guest {
     this.subs = new Set()
     this.client = {
       view: null,
-      send: a => this.actMsg.send({gameId: this.gameId, a}, {target: this.hostId}).catch(() => {}),
+      send: a => this.actMsg.send({gameId: this.gameId, seq: this.client.view.seq, a}, {target: this.hostId}).catch(() => {}),
       on: (ev, fn) => (this.subs.add(fn), () => this.subs.delete(fn))
     }
     this.viewMsg.onMessage((msg, {userId}) => {

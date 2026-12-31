@@ -48,6 +48,11 @@ After each discard, the host waits the same time before the next turn, even
 when no player can call. This way the wait does not show who is close to a
 win.
 
+When you set the time to call to "No limit", the host waits until every player
+has called or passed. Each player must then pass on every discard, even with
+nothing to call, so the wait still does not show who can call. Bots decide
+right away. Players who have already won the set do not have to pass.
+
 ## Controls
 
 | Action | Keyboard | Gamepad | Touch |
