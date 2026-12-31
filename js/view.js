@@ -28,7 +28,8 @@ export class GameScreen {
     this.overlay = null // 'menu' | 'scores' | 'rules' | null
     this.seen = 0
     root.innerHTML = ''
-    this.el = h('div', {class: 'game'})
+    this.opps = h('div', {class: 'opps'})
+    this.el = h('div', {class: 'game'}, this.opps)
     this.shouts = h('div', {class: 'shouts', 'aria-live': 'polite'})
     root.append(this.el, this.shouts)
     this.onResize = () => this.layout()
@@ -106,9 +107,12 @@ export class GameScreen {
       buzz(80)
     }
     this.claimKey = claimKey
-    const cls = this.el.className
-    this.el.innerHTML = this.bar(v) + this.opponents(v) + this.me(v) + this.resultSheet(v) + this.overlaySheet(v)
-    this.el.className = cls
+    // The opponents element stays in place: it scrolls in portrait, and a new
+    // one would lose the scroll position and break off a swipe.
+    for (const el of [...this.el.children]) if (el !== this.opps) el.remove()
+    this.opps.innerHTML = this.opponents(v)
+    this.opps.insertAdjacentHTML('beforebegin', this.bar(v))
+    this.opps.insertAdjacentHTML('afterend', this.me(v) + this.resultSheet(v) + this.overlaySheet(v))
     this.el.dataset.rules = v.rules
     this.el.dataset.n = v.n
     const timer = this.el.querySelector('.timer i')
@@ -187,7 +191,7 @@ export class GameScreen {
       const cls = ['opp', pos, rd.turn === p && v.phase !== 'result' ? 'turn' : '', rd.riichi[p] ? 'riichi' : '', rd.done[p] ? 'done' : '']
       out.push(`<section class="${cls.join(' ')}" data-seat="${p}">${this.seatHead(v, p)}<div class="line">${this.discardRow(v, p)}${this.meldRow(v, p)}</div>${backs}</section>`)
     }
-    return `<div class="opps">${out.join('')}</div>`
+    return out.join('')
   }
 
   me(v) {
@@ -446,6 +450,7 @@ export class GameScreen {
       this.render(v)
       return true
     }
+    if (i === 'up' || i === 'down') return this.opps.scrollBy(0, i === 'up' ? -60 : 60), true
     if (!this.myTurn()) return true
     const {tiles} = this.myHand()
     if (i === 'left' || i === 'right') {

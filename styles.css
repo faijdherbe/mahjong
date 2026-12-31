@@ -304,17 +304,18 @@ input {
 .landscape .me .line { justify-content: center; }
 .landscape[data-n='2'] .opp.top { grid-area: top / left / mid / right; justify-content: center; }
 
-/* Portrait: rows in turn order, the hand at thumb height. */
+/* Portrait: rows in turn order, the hand at thumb height. The bar and the
+   hand keep their place; the opponents scroll when they do not fit. */
 .game.portrait {
   --tw: min(14.4vw, 8.6vh);
   --dw: min(12.5vw, 7vh);
   --sw: min(8vw, 4.6vh);
-  grid-template-rows: auto auto 1fr;
+  grid-template-rows: auto minmax(0, 1fr) auto;
 }
-.portrait .opps { display: flex; flex-direction: column; }
-.portrait .opp { border-bottom: 1px solid rgba(0, 0, 0, 0.28); background: rgba(255, 255, 255, 0.04); padding: 6px 8px 8px; }
+.portrait .opps { display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.3) transparent; }
+.portrait .opp { flex: none; border-bottom: 1px solid rgba(0, 0, 0, 0.28); background: rgba(255, 255, 255, 0.04); padding: 6px 8px 8px; }
 .portrait .opp .backs { display: none; }
-.portrait .me { align-self: end; padding-inline: 8px; }
+.portrait .me { padding-inline: 8px; }
 .portrait .actions .act { flex: 1; min-height: 56px; font-size: 1.05rem; }
 .portrait .bar { gap: 12px; padding: 6px 10px; }
 .portrait .shout.at-right, .portrait .shout.at-left, .portrait .shout.at-top { left: 50%; top: 30%; }

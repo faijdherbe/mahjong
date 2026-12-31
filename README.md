@@ -53,6 +53,7 @@ win.
 | Action | Keyboard | Gamepad | Touch |
 | --- | --- | --- | --- |
 | Choose a tile | ← → or h l | D-pad, left stick | Tap |
+| Scroll the opponents (portrait) | ↑ ↓ or k j | D-pad, left stick | Swipe |
 | Discard, confirm | Enter, Space | A | Tap again |
 | Pass, back | Esc | B | Pass |
 | Win (tsumo, ron) | w | Y | Button |
