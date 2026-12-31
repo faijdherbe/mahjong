@@ -107,12 +107,19 @@ export class GameScreen {
       buzz(80)
     }
     this.claimKey = claimKey
-    // The opponents element stays in place: it scrolls in portrait, and a new
-    // one would lose the scroll position and break off a swipe.
-    for (const el of [...this.el.children]) if (el !== this.opps) el.remove()
-    this.opps.innerHTML = this.opponents(v)
-    this.opps.insertAdjacentHTML('beforebegin', this.bar(v))
-    this.opps.insertAdjacentHTML('afterend', this.me(v) + this.resultSheet(v) + this.overlaySheet(v))
+    // Keep the buttons when nothing changed, so another player's pass does not
+    // break a tap that is under way.
+    const [bar, opps, rest] = [this.bar(v), this.opponents(v), this.me(v) + this.resultSheet(v) + this.overlaySheet(v)]
+    const html = bar + opps + rest
+    if (html !== this.html) {
+      this.html = html
+      // The opponents element stays in place: it scrolls in portrait, and a new
+      // one would lose the scroll position and break off a swipe.
+      for (const el of [...this.el.children]) if (el !== this.opps) el.remove()
+      this.opps.innerHTML = opps
+      this.opps.insertAdjacentHTML('beforebegin', bar)
+      this.opps.insertAdjacentHTML('afterend', rest)
+    }
     this.el.dataset.rules = v.rules
     this.el.dataset.n = v.n
     const timer = this.el.querySelector('.timer i')
@@ -222,7 +229,7 @@ export class GameScreen {
       actions = this.claimButtons()
     } else if (v.phase === 'turn' || v.phase === 'claim') {
       const who = v.phase === 'claim' ? rd.claim.seat : rd.turn
-      status = rd.done[v.me] ? t('won', {name: t('you')}) : v.phase === 'claim' ? t('discards', {name: this.name(who)}) : t('waitingFor', {name: this.name(who)})
+      status = rd.done[v.me] ? t('won', {name: t('you')}) : v.phase === 'claim' ? (v.claimLeft === null ? t('waitingOthers') : t('discards', {name: this.name(who)})) : t('waitingFor', {name: this.name(who)})
     }
     const score = v.rules === 'sharecafe' ? t('chips', {n: v.score[v.me]}) : t('points', {n: v.score[v.me]})
     const wind = v.rules === 'sharecafe' ? `<span class="wind">${WINDS[(v.me - v.dealer + v.n) % v.n]}</span> ` : ''
@@ -233,7 +240,7 @@ export class GameScreen {
       `<div class="hand">${hand}</div>` +
       `<p class="status">${status.startsWith('<') ? status : esc(status)}</p>` +
       `<div class="actions">${actions}</div>` +
-      (this.claimOpen() ? `<div class="timer"><i></i></div>` : '') +
+      (this.claimOpen() && v.claimLeft !== null ? `<div class="timer"><i></i></div>` : '') +
       `<p class="hint touch-only">${mine ? t('tapHint') : ''}</p>` +
       `</section>`
   }

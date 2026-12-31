@@ -175,7 +175,7 @@ export function setup(mode) {
       rows.push(setting(t('riichiLocks'), choice('lock', [[false, t('off')], [true, t('on')]], () => o.riichiLocks, v => (o.riichiLocks = v))))
       rows.push(setting(t('lastStanding'), choice('last', [[true, t('on')], [false, t('off')]], () => o.lastStanding, v => (o.lastStanding = v))))
     }
-    rows.push(setting(t('claimTime'), choice('claim', [[3, t('seconds', {n: 3})], [4, t('seconds', {n: 4})], [6, t('seconds', {n: 6})]], () => s.claim, v => (s.claim = v))))
+    rows.push(setting(t('claimTime'), choice('claim', [[3, t('seconds', {n: 3})], [4, t('seconds', {n: 4})], [6, t('seconds', {n: 6})], [0, t('noLimit')]], () => s.claim, v => (s.claim = v))))
     rows.push(setting(t('botSpeed'), choice('speed', [['slow', t('speed.slow')], ['normal', t('speed.normal')], ['fast', t('speed.fast')]], () => s.speed, v => (s.speed = v))))
     page(
       h('h1', {}, t(mode === 'host' ? 'host' : 'solo')),

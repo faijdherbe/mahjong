@@ -4,6 +4,8 @@
 import * as G from './game.js'
 import {decide} from './ai.js'
 
+// Milliseconds. `claim: 0` means no time limit: the claim window stays open
+// until every human has called or passed. (Infinity does not survive JSON.)
 export const TIMING = {bot: 700, pause: 900, claim: 4000}
 
 export class Table extends EventTarget {
@@ -11,7 +13,8 @@ export class Table extends EventTarget {
   constructor({rules, opts, seats, seed, state, timing}) {
     super()
     this.timing = {...TIMING, ...timing}
-    this.s = state ?? G.newGame({rules, opts, seats, seed})
+    this.noLimit = this.timing.claim === 0
+    this.s = {...(state ?? G.newGame({rules, opts, seats, seed})), askAll: this.noLimit}
     this.away = new Set() // human seats that a bot plays for now
     this.timers = []
     this.claimEnds = 0
@@ -30,7 +33,8 @@ export class Table extends EventTarget {
 
   view(seat) {
     const v = G.view(this.s, seat)
-    v.claimLeft = this.s.phase === 'claim' ? Math.max(0, this.claimEnds - Date.now()) : 0
+    // null: no time limit.
+    v.claimLeft = this.s.phase !== 'claim' ? 0 : this.noLimit ? null : Math.max(0, this.claimEnds - Date.now())
     v.away = [...this.away]
     return v
   }
@@ -97,7 +101,9 @@ export class Table extends EventTarget {
       const now = Date.now()
       const done = G.pendingClaims(s).length === 0
       const wait = done ? Math.max(0, this.claimStarted + this.timing.pause - now) : Math.max(0, this.claimEnds - now)
-      this.later(wait, () => this.act(-1, {t: 'resolve'}))
+      // Without a limit, only the last answer closes the window. When a bot takes
+      // over a seat, step() runs again and the bot answers for it.
+      if (done || !this.noLimit) this.later(wait, () => this.act(-1, {t: 'resolve'}))
     } else if (s.phase === 'result') {
       // Away seats are ready at once; the round goes on when every human is.
       for (const p of this.away) if (!s.ready[p]) this.later(0, () => this.act(p, {t: 'next'}))

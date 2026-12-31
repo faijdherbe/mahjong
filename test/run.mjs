@@ -96,6 +96,52 @@ eq(items(G.evaluate(s, 0, 'tsumo', 0)), {chi: 1, kanzen: 5}, 'kanzen')
 eq(tp.takePoints([4, 4, 4, 4, 4, 4, 4, 4, 4], 8).map(code), ['m3', 'm3', 'm2'], 'take 8 points, fewest tiles')
 eq(tp.takePoints([0, 0, 1, 4, 4, 4, 4, 4, 4], 4).map(code), ['m3', 'p1'], 'characters run out, then dots')
 
+// ---------- claim window without a time limit (askAll) ----------
+const throws = fn => {
+  try {
+    fn()
+    return false
+  } catch {
+    return true
+  }
+}
+// Seat 0 discards m1. Seat 1 can pon, seat 2 has nothing, seat 3 waits on m1.
+const window0 = (rules, patch = {}) => {
+  const st = table(rules, 4, () => ({
+    hands: [kinds('m1 s1 s2 s3 p1 p3'), kinds('m1 m1 p1 p2 s3'), kinds('p1 p1 p2 s1 s3'), kinds('m2 m3 p1 p2 p3')],
+    melds: [[], [], [], []], discards: [[], [], [], []], wall: new Array(6).fill(8), dora: 5, doraInd: [5],
+    turn: 0, drawn: 0, ...patch.round
+  }))
+  return G.act({...st, askAll: true, ...patch.state}, 0, {t: 'discard', k: 0})
+}
+const PASS = {t: 'pass'}
+for (const rules of ['sharecafe', 'taipa']) {
+  let w = window0(rules)
+  eq(G.pendingClaims(w), [1, 2, 3], `${rules}: every other human is asked`)
+  eq([G.legal(w, 2), G.view(w, 2).round.claim.mine], [[PASS], []], `${rules}: a seat with no call can only pass`)
+  ok(G.legal(w, 1).some(a => a.t === 'pon'), `${rules}: a seat with a call still has it`)
+  ok(throws(() => G.act(w, 0, PASS)), `${rules}: the discarder is not asked`)
+  const others = [0, 1, 3].map(p => JSON.stringify(G.view(w, p)))
+  w = G.act(w, 2, PASS)
+  ok([0, 1, 3].every((p, i) => JSON.stringify(G.view(w, p)) === others[i]), `${rules}: other views do not show an answer`)
+  ok(throws(() => G.act(w, 2, PASS)), `${rules}: a seat passes once`)
+  eq(G.pendingClaims(w), [1, 3], `${rules}: the others are still pending`)
+  const timed = window0(rules, {state: {askAll: false}})
+  ok(!G.pendingClaims(timed).includes(2) && G.view(timed, 2).round.claim.mine === null, `${rules}: with a time limit only seats with a call are asked`)
+  // Bots are asked only when they have a call.
+  const bots = {...w, seats: w.seats.map((x, i) => (i === 2 || i === 1 ? {...x, bot: 'easy'} : x))}
+  eq(G.pendingClaims({...bots, round: {...bots.round, claim: {...bots.round.claim, answers: {}}}}), [1, 3], `${rules}: a bot without a call is not asked`)
+}
+{
+  const riichi = [null, null, null, {double: false, ippatsu: false, at: 0}]
+  const locked = window0('sharecafe', {round: {riichi, hands: [kinds('m1 s1 s2 s3 p1 p3'), kinds('p1 p2 p2 s1 s3'), kinds('p1 p1 p2 s1 s3'), kinds('m1 m1 p1 p2 s3')]}})
+  eq(G.legal(locked, 3), [PASS], 'riichi: a locked hand can only pass')
+  const furiten = window0('sharecafe', {round: {discards: [[], [], [], [{k: 0}]]}})
+  ok(G.pendingClaims(G.act(furiten, 3, PASS)).join() === '1,2', 'furiten: asked, and can pass')
+  const won = window0('taipa', {round: {done: [false, false, true, false], wins: [{seat: 2}]}})
+  eq(G.pendingClaims(won), [1, 3], 'original: a player who has won is not asked')
+}
+
 // ---------- random self-play ----------
 function play(rules, n, seed) {
   let st = G.newGame({rules, seats: Array.from({length: n}, (_, i) => ({name: 'P' + i})), seed})

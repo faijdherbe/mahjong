@@ -201,14 +201,24 @@ const nextSeat = (s, from) => after(s, from)[0] ?? from
 
 // ---------- legal actions ----------
 
+// The calls a seat may choose from, or null when it is not asked. With
+// `askAll` every human is asked, also with nothing to call: the wait then does
+// not show who can call.
+function asked(s, seat) {
+  const rd = r(s)
+  const opts = rd.claim.options[seat]
+  if (opts) return opts
+  return s.askAll && after(s, rd.claim.seat).includes(seat) && !s.seats[seat].bot ? [] : null
+}
+
 export function legal(s, seat) {
   if (s.phase === 'over') return []
   if (s.phase === 'result') return seat === -1 || !s.ready[seat] ? [{t: 'next'}] : []
   const rd = r(s)
   if (s.phase === 'claim') {
     if (seat === -1) return [{t: 'resolve'}]
-    const opts = rd.claim.options[seat]
-    if (!opts?.length || rd.claim.answers[seat]) return []
+    const opts = asked(s, seat)
+    if (!opts || rd.claim.answers[seat]) return []
     return [...opts, {t: 'pass'}]
   }
   if (seat !== rd.turn || rd.done[seat]) return []
@@ -535,7 +545,7 @@ export function view(s, seat) {
       wins: rd.wins,
       turn: rd.turn,
       afterCall: rd.afterCall,
-      claim: rd.claim && {seat: rd.claim.seat, k: rd.claim.k, mine: rd.claim.options[seat] ?? null, answered: !!rd.claim.answers[seat]}
+      claim: rd.claim && {seat: rd.claim.seat, k: rd.claim.k, mine: asked(s, seat), answered: !!rd.claim.answers[seat]}
     },
     legal: seat >= 0 ? legal(s, seat) : []
   }
@@ -545,6 +555,6 @@ export function view(s, seat) {
 
 // Seats that still have to answer the open claim window.
 export const pendingClaims = s =>
-  s.phase === 'claim' ? Object.keys(r(s).claim.options).map(Number).filter(p => !r(s).claim.answers[p]) : []
+  s.phase === 'claim' ? [...s.seats.keys()].filter(p => asked(s, p) && !r(s).claim.answers[p]) : []
 
 export {nextInSuit}
