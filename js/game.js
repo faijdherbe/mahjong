@@ -299,8 +299,10 @@ function openClaim(s, seat, k) {
     const melds = rd.melds[p]
     const o = []
     const locked = rd.riichi[p] && (C(s).riichiLocks || s.opts.riichiLocks)
+    // Check furiten first: the waits are those of the hand without this tile.
+    const blocked = C(s).furiten && furiten(s, p)
     hand.push(k)
-    const win = (!C(s).furiten || !furiten(s, p)) && evaluate(s, p, 'ron', k)
+    const win = !blocked && evaluate(s, p, 'ron', k)
     hand.splice(hand.indexOf(k), 1)
     if (win) o.push({t: 'ron'})
     if (!locked && rd.wall.length > 0) {

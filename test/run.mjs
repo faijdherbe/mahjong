@@ -142,6 +142,25 @@ for (const rules of ['sharecafe', 'taipa']) {
   eq(G.pendingClaims(won), [1, 3], 'original: a player who has won is not asked')
 }
 
+// ---------- furiten ----------
+// Seat 0 waits on p3 only. Seat 1 discards p3.
+const ronOffered = (rules, mine) => {
+  const st = table(rules, 4, () => ({
+    hands: [kinds('m1 m2 m3 p1 p2'), kinds('p3 s1 s2 s3 m1 m2'), kinds('s1 s2 s3 m1 m2'), kinds('s1 s2 s3 m1 m2')],
+    melds: [[], [], [], []], discards: [kinds(mine).map(k => ({k})), [], [], []], calls: 1, wall: new Array(6).fill(8),
+    dora: 5, doraInd: [5], turn: 1, drawn: 5
+  }))
+  return G.legal(G.act(st, 1, {t: 'discard', k: 5}), 0).some(a => a.t === 'ron')
+}
+ok(ronOffered('sharecafe', 's1'), 'furiten: ron when the wait is not among your discards')
+ok(!ronOffered('sharecafe', 's1 p3'), 'furiten: no ron after you discarded your wait')
+ok(ronOffered('taipa', 's1 p3'), 'original: no furiten')
+s = table('sharecafe', 4, () => ({
+  hands: [kinds('m1 m2 m3 p1 p2 p3'), [], [], []], melds: [[], [], [], []], discards: [kinds('p3').map(k => ({k})), [], [], []],
+  calls: 1, wall: new Array(6).fill(8), doraInd: [5], turn: 0, drawn: 5
+}))
+ok(G.legal(s, 0).some(a => a.t === 'tsumo'), 'furiten: tsumo is still allowed')
+
 // ---------- random self-play ----------
 function play(rules, n, seed) {
   let st = G.newGame({rules, seats: Array.from({length: n}, (_, i) => ({name: 'P' + i})), seed})

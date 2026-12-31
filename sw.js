@@ -1,5 +1,5 @@
 // App shell cache. Bump VERSION when a file changes, so players get the update.
-const VERSION = 'mahjong-v3'
+const VERSION = 'mahjong-v4'
 const FONTS = 'mahjong-fonts'
 const SHELL = [
   './',
