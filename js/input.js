@@ -1,5 +1,6 @@
 // Keyboard, gamepad and touch become the same intents:
-// left right up down confirm back win call riichi scores menu help.
+// left right up down confirm back win call riichi scores menu help, and
+// moveLeft moveRight to move a tile in the hand.
 // The active screen sets a handler; when it does not take an intent, the
 // default moves the focus between buttons and clicks the focused one.
 
@@ -80,6 +81,8 @@ const KEYS = {
   Enter: 'confirm', ' ': 'confirm', Escape: 'back', Backspace: 'back', w: 'win', c: 'call', r: 'riichi',
   Tab: 'scores', m: 'menu', '?': 'help'
 }
+// With Shift. A screen that does not take these gets the key without Shift.
+const SHIFT = {ArrowLeft: 'moveLeft', ArrowRight: 'moveRight', H: 'moveLeft', L: 'moveRight'}
 
 addEventListener('keydown', e => {
   if (!e.repeat) stale = false
@@ -89,6 +92,11 @@ addEventListener('keydown', e => {
   if (typing && e.key === 'Enter') return
   if (e.ctrlKey || e.metaKey || e.altKey) return
   if (overlay?.key(e)) {
+    setDevice('keys')
+    return e.preventDefault()
+  }
+  const move = e.shiftKey && !overlay && SHIFT[e.key]
+  if (move && handler?.(move)) {
     setDevice('keys')
     return e.preventDefault()
   }
@@ -105,7 +113,7 @@ addEventListener('pointerdown', e => setDevice(e.pointerType === 'mouse' ? 'keys
 
 // ---------- gamepad (standard mapping) ----------
 
-const PAD = {0: 'confirm', 1: 'back', 2: 'call', 3: 'win', 4: 'scores', 5: 'riichi', 8: 'help', 9: 'menu', 12: 'up', 13: 'down', 14: 'left', 15: 'right'}
+const PAD = {0: 'confirm', 1: 'back', 2: 'call', 3: 'win', 4: 'scores', 5: 'riichi', 6: 'moveLeft', 7: 'moveRight', 8: 'help', 9: 'menu', 12: 'up', 13: 'down', 14: 'left', 15: 'right'}
 const REPEAT = {first: 380, next: 140}
 const held = new Map()
 
@@ -123,7 +131,7 @@ function poll(now) {
   }
   for (const intent of down) {
     const h = held.get(intent)
-    const dir = ['left', 'right', 'up', 'down'].includes(intent)
+    const dir = ['left', 'right', 'up', 'down', 'moveLeft', 'moveRight'].includes(intent)
     if (!h) {
       held.set(intent, {at: now, next: now + REPEAT.first})
       setDevice('pad')

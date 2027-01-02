@@ -24,6 +24,9 @@ export const getLang = () => read('lang', '')
 export const setLang = l => write('lang', l)
 export const getSound = () => read('sound', true)
 export const setSound = v => write('sound', v)
+// How the own hand is sorted: 'auto' or 'manual'.
+export const getSort = () => read('sort', 'auto')
+export const setSort = v => write('sort', v)
 
 // The last setup, so the next game starts the same way.
 export const getSetup = () => read('setup', null)

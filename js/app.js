@@ -122,6 +122,10 @@ function settingsScreen() {
       h('div', {class: 'chips'},
         h('button', {class: `act ${sound.enabled() ? 'primary' : ''}`, onclick: () => (sound.setEnabled(true), settingsScreen())}, t('on')),
         h('button', {class: `act ${!sound.enabled() ? 'primary' : ''}`, onclick: () => (sound.setEnabled(false), settingsScreen())}, t('off')))),
+    h('section', {class: 'group'}, h('h2', {}, t('sortHand')),
+      h('div', {class: 'chips'}, ['auto', 'manual'].map(v =>
+        h('button', {class: `act ${store.getSort() === v ? 'primary' : ''}`, 'aria-pressed': store.getSort() === v, onclick: () => (store.setSort(v), settingsScreen())}, t('sort.' + v)))),
+      h('p', {class: 'ref'}, t(`sort.${store.getSort()}.d`))),
     h('section', {class: 'group'}, h('h2', {}, t('controls')), h('p', {class: 'ref'}, t('help.keys')), h('p', {class: 'ref'}, t('help.pad'))),
     h('div', {class: 'stack'}, backBtn(home))
   ).querySelector('button')?.focus()

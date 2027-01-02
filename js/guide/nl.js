@@ -15,7 +15,7 @@ export default {
 @settings`,
     controls: `## In het spel
 @keys
-Aanraken: tik op een steen om hem te kiezen en tik er nog eens op om hem weg te gooien. De andere acties zijn knoppen.
+Aanraken: tik op een steen om hem te kiezen en tik er nog eens op om hem weg te gooien. De andere acties zijn knoppen. Sorteer je handmatig, sleep dan een steen om hem te verplaatsen.
 ## In deze uitleg
 - Omhoog en omlaag scrollen. Links en rechts gaan van link naar link.
 - p en n, of LB en RB, gaan naar het vorige en volgende deel.

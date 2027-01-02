@@ -17,7 +17,7 @@ export default {
 @settings`,
     controls: `## In the game
 @keys
-Touch: tap a tile to choose it and tap it again to discard it. The other actions are buttons.
+Touch: tap a tile to choose it and tap it again to discard it. The other actions are buttons. With manual sorting, drag a tile to move it.
 ## In this guide
 - Up and down scroll. Left and right go from link to link.
 - p and n, or LB and RB, go to the previous and next section.

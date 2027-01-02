@@ -16,6 +16,7 @@ const SHELL = [
   'js/guide/en.js',
   'js/guide/ja.js',
   'js/guide/nl.js',
+  'js/hand.js',
   'js/i18n.js',
   'js/input.js',
   'js/net.js',

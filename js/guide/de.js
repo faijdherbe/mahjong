@@ -15,7 +15,7 @@ export default {
 @settings`,
     controls: `## Im Spiel
 @keys
-Touch: Tippe auf einen Stein, um ihn zu wählen, und noch einmal, um ihn abzuwerfen. Die anderen Aktionen sind Knöpfe.
+Touch: Tippe auf einen Stein, um ihn zu wählen, und noch einmal, um ihn abzuwerfen. Die anderen Aktionen sind Knöpfe. Bei manueller Sortierung ziehst du einen Stein, um ihn zu verschieben.
 ## In dieser Anleitung
 - Hoch und runter scrollen. Links und rechts springen von Link zu Link.
 - p und n, oder LB und RB, gehen zum vorigen und nächsten Abschnitt.

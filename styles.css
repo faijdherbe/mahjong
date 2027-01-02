@@ -198,6 +198,14 @@ input {
 .hand .tile { border: 0; background: none; padding: 0; cursor: pointer; border-radius: 6px; transition: transform 0.12s ease; touch-action: manipulation; }
 .hand .tile.drawn { margin-left: calc(var(--tw) * 0.25); }
 .hand .tile.sel { transform: translateY(-20%); outline: 3px solid var(--gold); outline-offset: 2px; }
+.hand.manual .tile { touch-action: none; }
+/* Moved away from the right end, the drawn tile gets a line under it. */
+.hand .tile.drawn:not(:last-child) { margin-left: 0; }
+.hand .tile.drawn:not(:last-child)::after { content: ''; position: absolute; left: 10%; right: 10%; bottom: -6px; height: 3px; border-radius: 2px; background: var(--fg); }
+/* The chosen tile while it is not my turn. */
+.hand .tile.held { outline: 2px dashed var(--gold); outline-offset: 2px; }
+[data-input='touch'] .hand .tile.held { outline: none; }
+.hand .tile.drag { z-index: 2; transition: none; cursor: grabbing; }
 .hand .tile.off { opacity: 0.4; cursor: default; }
 .hand .tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .me .status { min-height: 1.4em; font-size: 0.95rem; }
@@ -213,13 +221,18 @@ input {
 [data-input='pad'] .k-back { background: #c0473e; } [data-input='pad'] .k-back::before { content: 'B'; }
 [data-input='pad'] .k-call { background: #3c6fb6; } [data-input='pad'] .k-call::before { content: 'X'; }
 [data-input='pad'] .k-win { background: #c99a28; } [data-input='pad'] .k-win::before { content: 'Y'; }
+[data-input='pad'] .k-move { background: #4a4f55; border-radius: 4px; } [data-input='pad'] .k-move::before { content: 'LT RT'; }
 [data-input='pad'] .k-riichi { background: #4a4f55; border-radius: 4px; } [data-input='pad'] .k-riichi::before { content: 'RB'; }
 [data-input='keys'] .k-confirm::before { content: '⏎'; }
 [data-input='keys'] .k-back::before { content: 'Esc'; }
 [data-input='keys'] .k-call::before { content: 'c'; }
 [data-input='keys'] .k-win::before { content: 'w'; }
 [data-input='keys'] .k-riichi::before { content: 'r'; }
+[data-input='keys'] .k-move::before { content: 'Shift ←→'; }
 .act.primary .key { background: rgba(0, 0, 0, 0.2); color: var(--gold-ink); }
+.movehint { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+.movehint .key { margin-right: 6px; }
+[data-input='touch'] .movehint { display: none; }
 .touch-only { display: none; }
 [data-input='touch'] .touch-only { display: block; }
 

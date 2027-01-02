@@ -303,7 +303,7 @@ function openClaim(s, seat, k) {
     const blocked = C(s).furiten && furiten(s, p)
     hand.push(k)
     const win = !blocked && evaluate(s, p, 'ron', k)
-    hand.splice(hand.indexOf(k), 1)
+    hand.pop()
     if (win) o.push({t: 'ron'})
     if (!locked && rd.wall.length > 0) {
       const c = counts(hand)

@@ -36,6 +36,8 @@ tile art.
   table as rows, with your hand at thumb height.
 - **Rules guide.** A full guide for both rule sets, with example hands and a
   glossary. In a game it opens over the table and the game goes on.
+- **Sorting.** The game sorts your hand by suit and number, or you choose the
+  order yourself. The order stays on your own device.
 - **Languages.** Dutch, English, German and Japanese.
 - **Installable PWA.** You can play solo offline.
 
@@ -60,6 +62,7 @@ right away. Players who have already won the set do not have to pass.
 | Action | Keyboard | Gamepad | Touch |
 | --- | --- | --- | --- |
 | Choose a tile | ← → or h l | D-pad, left stick | Tap |
+| Move the chosen tile (manual sorting) | Shift + ← → or Shift + h l | LT, RT | Drag |
 | Scroll the opponents (portrait) | ↑ ↓ or k j | D-pad, left stick | Swipe |
 | Discard, confirm | Enter, Space | A | Tap again |
 | Pass, back | Esc | B | Pass |

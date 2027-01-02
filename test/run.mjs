@@ -1,5 +1,6 @@
 // Rule tests and a random self-play check. Run: node test/run.mjs
 import {kinds, counts, decompose, code} from '../js/tiles.js'
+import {arrange, moveTile} from '../js/hand.js'
 import * as G from '../js/game.js'
 import * as sc from '../js/rules/sharecafe.js'
 import * as tp from '../js/rules/taipa.js'
@@ -160,6 +161,44 @@ s = table('sharecafe', 4, () => ({
   calls: 1, wall: new Array(6).fill(8), doraInd: [5], turn: 0, drawn: 5
 }))
 ok(G.legal(s, 0).some(a => a.t === 'tsumo'), 'furiten: tsumo is still allowed')
+
+// ---------- the order of a hand ----------
+// A discard must leave the other hands as they are, also when they hold that kind.
+for (const rules of ['sharecafe', 'taipa']) {
+  s = table(rules, 4, () => ({
+    hands: [kinds('m1 m3 p2 p3 s1 s2'), kinds('m2 m3 p1 s3 s3'), kinds('m3 m3 p1 p1 s1'), kinds('m1 m2 m3 m3 m3')],
+    turn: 0, drawn: kinds('s2')[0], afterCall: false
+  }))
+  const before = s.round.hands.slice(1).map(h => h.map(code).join(' '))
+  eq(G.act(s, 0, {t: 'discard', k: kinds('m3')[0]}).round.hands.slice(1).map(h => h.map(code).join(' ')), before, `${rules}: a discard keeps the order of the other hands`)
+}
+
+// The order on the player's own screen. Tiles are objects, so equal ones differ.
+const show = o => o.row.map(x => code(x.k)).join(' ')
+const arranged = (o, hand, opts = {}) => arrange(o, kinds(hand), {...opts, drawnKind: opts.drawn ? kinds(opts.drawn)[0] : null})
+const handOf = str => ({row: kinds(str).map(k => ({k})), drawn: null})
+let o = arranged(handOf(''), 's1 m2 m1 m2 p3', {drawn: 'm2'})
+eq(show(o), 'm1 m2 p3 s1 m2', 'a new hand is sorted, with the drawn tile on the right')
+ok(o.drawn === o.row[4], 'the drawn tile is marked')
+const from = handOf('s3 m1 p2 m1 s3')
+o = arranged(from, 'm1 m1 p2 s3 s3')
+ok(o.row.every((x, i) => x === from.row[i]), 'manual: the same hand keeps every tile in place')
+o = arranged(from, 'm1 m1 m1 p2 s3 s3', {drawn: 'm1'})
+eq(show(o), 's3 m1 p2 m1 s3 m1', 'manual: a drawn tile comes in on the right')
+ok(o.drawn === o.row[5], 'manual: the new one of three equal tiles is the drawn tile')
+const moved = {row: moveTile(o.row, o.drawn, 0), drawn: o.drawn}
+eq(show(moved), 'm1 s3 m1 p2 m1 s3', 'manual: move a tile')
+ok(arranged(moved, 'm1 m1 m1 p2 s3 s3', {drawn: 'm1'}).drawn === moved.row[0], 'manual: the drawn tile stays marked after a move')
+for (const i of [0, 2, 4]) {
+  const x = arranged(moved, 'm1 m1 p2 s3 s3', {gone: moved.row[i]})
+  ok(x.row.length === 5 && x.row.every((y, j) => y === moved.row[j < i ? j : j + 1]) && x.drawn === null, `manual: the chosen one of three equal tiles goes (${i})`)
+}
+ok(arranged(moved, 'm1 m1 m1 p2 s3 s3', {drawn: 'm1', gone: moved.row[2]}).row.includes(moved.row[2]), 'manual: a discard that is not done yet takes nothing away')
+eq(show(arranged(from, 'm1 p2 m1')), 'm1 p2 m1', 'manual: a call takes tiles, the rest keeps its order')
+eq(show(arranged(from, 'm1 p2 p1 m2 m1')), 'm1 p2 m1 m2 p1', 'manual: more than one new tile, after missed views')
+eq(show(arranged(moved, 'm1 m1 m1 p2 s3 s3', {drawn: 'm1', auto: true})), 'm1 m1 p2 s3 s3 m1', 'automatic: sorted, the drawn tile apart')
+eq(show(arranged(moved, 'm1 m1 m1 p2 s3 s3', {auto: true})), 'm1 m1 m1 p2 s3 s3', 'automatic: sorted after the discard')
+eq([-3, 9].map(to => show({row: moveTile(from.row, from.row[2], to)})), ['p2 s3 m1 m1 s3', 's3 m1 m1 s3 p2'], 'a move stops at the ends')
 
 // ---------- random self-play ----------
 function play(rules, n, seed) {
